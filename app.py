@@ -1,3 +1,4 @@
+import spaces  # must be imported first, before onnxruntime / other heavy libs
 import gradio as gr
 import uvicorn
 from backend.main import app as fastapi_app
