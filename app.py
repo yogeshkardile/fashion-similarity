@@ -1,6 +1,5 @@
 import os
 
-# Set environment variables
 os.environ["SPACES_ZERO_GPU"] = "0"
 
 import gradio as gr
