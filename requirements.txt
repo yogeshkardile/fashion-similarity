@@ -1,0 +1,12 @@
+fastapi==0.115.12
+uvicorn==0.34.0
+python-multipart==0.0.20
+Pillow==11.1.0
+numpy==1.26.4
+faiss-cpu==1.10.0
+requests
+onnx
+onnxruntime
+pydantic>=2.0
+onnxscript
+gradio>=4.0.0

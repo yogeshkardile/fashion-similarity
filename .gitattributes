@@ -1,0 +1,4 @@
+artifacts/fashion_resnet50.faiss filter=lfs diff=lfs merge=lfs -text
+artifacts/* filter=lfs diff=lfs merge=lfs -text
+artifacts/*.onnx.data filter=lfs diff=lfs merge=lfs -text
+artifacts/resnet50.onnx.data filter=lfs diff=lfs merge=lfs -text
