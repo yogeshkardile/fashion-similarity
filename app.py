@@ -1,11 +1,13 @@
-import gradio as gr
-import uvicorn
-from backend.main import app as fastapi_app
 import spaces
 
 @spaces.GPU
 def _gpu_placeholder():
     return None
+
+import gradio as gr
+import uvicorn
+from backend.main import app as fastapi_app
+import spaces
 
 demo = gr.Interface(
     fn=lambda x: x,
