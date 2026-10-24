@@ -1,16 +1,19 @@
-import spaces
-
-@spaces.GPU
-def _gpu_placeholder():
-    return None
+import spaces  # must be imported first, before onnxruntime / other heavy libs
 
 import gradio as gr
 import uvicorn
 from backend.main import app as fastapi_app
-import spaces
+
+
+@spaces.GPU
+def echo(x):
+    # Registered as a ZeroGPU function. Your real ONNX/FAISS logic
+    # stays in backend.main and runs on CPU as before.
+    return x
+
 
 demo = gr.Interface(
-    fn=lambda x: x,
+    fn=echo,
     inputs="text",
     outputs="text",
     title="Fashion Similarity API",
