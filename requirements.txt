@@ -1,6 +1,5 @@
 fastapi>=0.115.2
 uvicorn>=0.22.0
-gradio>=5.9.1
 onnxruntime>=1.15.0
 faiss-cpu>=1.7.4
 numpy>=1.24.0

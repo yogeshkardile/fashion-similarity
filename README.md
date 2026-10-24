@@ -7,11 +7,9 @@ sdk: gradio
 sdk_version: 5.9.1
 app_file: app.py
 pinned: false
-disable_embedding: true
 ---
 
 # Fashion Similarity Search API
-
 FashionFinder is a visual fashion-similarity search application. Upload a clothing image to retrieve visually similar items from a collection of **46,994 images**.
 
 The project uses a pretrained ResNet-50 model to create image embeddings and a FAISS index to search for nearest neighbors. Original images stay in Google Drive and are fetched on demand through the FastAPI backend. Images requested successfully are cached locally for later reuse.
