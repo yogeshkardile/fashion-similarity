@@ -1,12 +1,12 @@
 import os
 
-# Disable ZeroGPU startup checks for CPU-only execution
+# Prevent ZeroGPU runtime from initializing
 os.environ["SPACES_ZERO_GPU"] = "0"
 
 import gradio as gr
 from backend.main import app as fastapi_app
 
-# Create a minimal Gradio UI wrapper for your FastAPI app
+# Create a basic Gradio interface wrapper
 demo = gr.Interface(
     fn=lambda x: x,
     inputs="text",
@@ -18,11 +18,6 @@ demo = gr.Interface(
 # Mount FastAPI app into Gradio
 app = gr.mount_gradio_app(fastapi_app, demo, path="/")
 
-# Launch Gradio server to block process exit
 if __name__ == "__main__":
-  demo.launch(server_name="0.0.0.0", server_port=7860, prevent_thread_lock=True)
-  # Block main thread so container remains alive
-  import time
-
-  while True:
-    time.sleep(3600)
+  # launch() starts the web server on 7860 and blocks execution to keep the container running
+  demo.launch(server_name="0.0.0.0", server_port=7860)
