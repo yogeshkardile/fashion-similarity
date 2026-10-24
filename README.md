@@ -1,3 +1,13 @@
+---
+title: Fashion Similarity Search
+emoji: 👗
+colorFrom: purple
+colorTo: indigo
+sdk: gradio
+sdk_version: 4.19.2
+app_file: app.py
+pinned: false
+---
 # FashionFinder
 
 FashionFinder is a visual fashion-similarity search application. Upload a clothing image to retrieve visually similar items from a collection of **46,994 images**.
