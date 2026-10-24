@@ -1,12 +1,10 @@
 ---
-title: Fashion Similarity API
+title: Fashion Similarity Search
 emoji: 👗
 colorFrom: purple
 colorTo: indigo
-sdk: gradio
-sdk_version: 4.44.1
+sdk: docker
 app_port: 7860
-app_file: app.py
 pinned: false
 ---
 
