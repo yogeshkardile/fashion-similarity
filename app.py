@@ -1,5 +1,6 @@
 import os
 
+# Disable ZeroGPU startup checks for CPU-only execution
 os.environ["SPACES_ZERO_GPU"] = "0"
 
 import gradio as gr
@@ -18,4 +19,5 @@ demo = gr.Interface(
 app = gr.mount_gradio_app(fastapi_app, demo, path="/")
 
 if __name__ == "__main__":
-  demo.launch(server_name="0.0.0.0", server_port=7860)
+  # Disable SSR to prevent Node.js port routing conflicts with FastAPI
+  demo.launch(server_name="0.0.0.0", server_port=7860, ssr=False)
