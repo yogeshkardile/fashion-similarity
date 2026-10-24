@@ -1,9 +1,5 @@
-import os
-
-# Disable ZeroGPU startup checks for CPU-only execution
-os.environ["SPACES_ZERO_GPU"] = "0"
-
 import gradio as gr
+import uvicorn
 from backend.main import app as fastapi_app
 
 demo = gr.Interface(
@@ -17,4 +13,4 @@ demo = gr.Interface(
 app = gr.mount_gradio_app(fastapi_app, demo, path="/")
 
 if __name__ == "__main__":
-  demo.launch(server_name="0.0.0.0", server_port=7860)
+    uvicorn.run(app, host="0.0.0.0", port=7860)
