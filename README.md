@@ -1,113 +1,111 @@
----
-title: Fashion Similarity Search
-emoji: 👗
-colorFrom: purple
-colorTo: indigo
-sdk: gradio
-sdk_version: 5.9.1
-app_file: app.py
-pinned: false
----
+# FashionFinder
 
-# Fashion Similarity Search API
-FashionFinder is a visual fashion-similarity search application. Upload a clothing image to retrieve visually similar items from a collection of **46,994 images**.
+FashionFinder is a visual fashion-similarity search application. Upload a clothing image to retrieve visually similar items from a collection of 46,994 images.
 
-The project uses a pretrained ResNet-50 model to create image embeddings and a FAISS index to search for nearest neighbors. Original images stay in Google Drive and are fetched on demand through the FastAPI backend. Images requested successfully are cached locally for later reuse.
+The project uses a pretrained **ResNet-50** model (optimized via **ONNX Runtime**) to create image embeddings and a **FAISS** index to search for nearest neighbors. Original images stay in Google Drive and are fetched on demand through the FastAPI backend. Images requested successfully are cached locally for later reuse.
+
+---
 
 ## Features
-
 - Upload an image using file selection or drag and drop.
 - Find visually similar fashion images using vector similarity search.
 - Choose how many results to return.
 - Display similarity scores for returned images.
 - Fetch result images from Google Drive on demand.
 - Cache retrieved images locally to reduce repeated network requests.
-- Serve the frontend locally and communicate with the backend through a REST API.
+- Lightweight production deployment with ONNX Runtime feature extraction and Docker containerization.
+
+---
 
 ## Architecture
-
-FashionFinder uses a frontend, a FastAPI backend, a ResNet50 feature extractor, and a FAISS index to find visually similar fashion images.
+FashionFinder uses a frontend, a FastAPI backend, an ONNX-optimized ResNet-50 feature extractor, and a FAISS index to find visually similar fashion images.
 
 | Component | Responsibility |
-|---|---|
-| Frontend (HTML, CSS, JavaScript) | Upload an image and display similar results |
-| FastAPI backend | Handle search requests and serve images |
-| Pillow | Validate and process uploaded images |
-| ResNet50 | Extract 2048-dimensional image embeddings |
-| FAISS | Search for visually similar images |
-| Image mapping | Map FAISS results to image IDs and Google Drive file IDs |
-| Image service | Fetch images from Google Drive on demand |
-| Local image cache | Store fetched images for subsequent requests |
+| :--- | :--- |
+| **Frontend** (HTML, CSS, JavaScript) | Upload an image, configure query parameters, and display similar results |
+| **FastAPI Backend** | Handle search requests, manage lifespan events, CORS, and serve images |
+| **Pillow** | Validate and preprocess uploaded images |
+| **ONNX ResNet-50** | Extract 2048-dimensional image embeddings efficiently |
+| **FAISS** | Search for visually similar vectors in the precomputed index |
+| **Image Mapping** | Map FAISS results to image IDs and Google Drive file IDs |
+| **Image Service** | Fetch images from Google Drive on demand |
+| **Local Image Cache** | Store fetched images for subsequent requests |
 
-### Search Flow
+---
 
-1. The user uploads an image through the frontend.
-2. FastAPI receives the image and validates it.
-3. ResNet50 extracts its feature embedding.
-4. FAISS searches the existing index for similar images.
-5. The backend returns the top matching image IDs and similarity scores.
-6. The frontend requests the matching images from the image endpoint.
-7. The image service returns cached images or fetches uncached images from Google Drive and caches them.
+## Search Flow
+1. The user uploads an image through the frontend interface.
+2. FastAPI receives the image file and validates its format.
+3. The ONNX ResNet-50 encoder extracts its feature embedding.
+4. FAISS searches the index for nearest vectors.
+5. The backend returns top matching image IDs and similarity scores.
+6. The frontend requests matching images from the `/images/{image_id}` endpoint.
+7. The image service checks the local disk cache; on a miss, it downloads from Google Drive and caches it.
 
-**Note:** Cached images can be reused locally. Images that have not been cached require an internet connection to fetch.
+> **Note:** Cached images can be reused offline. Uncached images require internet access to fetch from Google Drive.
 
-## Project structure
+---
+
+## Project Structure
 
 ```text
 fashion-similarity/
 ├── .venv/                         # Local Python virtual environment (not committed)
+├── .gitattributes                 # Git LFS tracking configuration
 ├── artifacts/
-│   ├── fashion_resnet50.faiss     # Precomputed FAISS vector index
-│   ├── fashion_mapping.npz        # Original mapping artifact
-│   └── fashion_mapping_drive.npz  # Mapping of image IDs to Drive file IDs and paths
+│   ├── fashion_resnet50.faiss     # Precomputed FAISS vector index (Git LFS)
+│   ├── fashion_mapping_drive.npz  # Mapping of image IDs to Drive file IDs (Git LFS)
+│   ├── resnet50.onnx              # Exported ONNX ResNet-50 model (Git LFS)
+│   └── resnet50.onnx.data         # ONNX weight binary data (Git LFS)
 ├── backend/
 │   ├── __init__.py                # Marks backend as a Python package
-│   ├── config.py                  # Project paths, artifact paths, cache path, model settings
-│   ├── image_service.py           # On-demand image fetching and local image caching
-│   ├── main.py                    # FastAPI app, lifecycle, CORS, health and API routes
-│   ├── model.py                   # ResNet-50 image encoder and embedding generation
-│   └── search.py                  # Loads FAISS and mapping; performs top-K similarity search
+│   ├── config.py                  # Project paths, artifact paths, cache settings
+│   ├── image_service.py           # On-demand image fetching and local caching
+│   ├── main.py                    # FastAPI app, lifecycle, CORS, health & API routes
+│   ├── model.py                   # ONNX Runtime ResNet-50 encoder implementation
+│   └── search.py                  # Loads FAISS & mapping; performs top-K search
 ├── cache/
-│   └── images/                    # Downloaded-on-demand image cache (generated at runtime)
+│   └── images/                    # Downloaded-on-demand image cache (runtime)
 ├── frontend/
-│   ├── index.html                 # Frontend page structure
-│   ├── script.js                  # Upload interactions, API requests, result rendering
-│   └── style.css                  # Layout, colors, upload area, result cards, responsive styling
-├── notebooks/                     # Notebooks for experiments or dataset preparation
-├── .gitignore                     # Files excluded from version control
-└── requirements.txt               # Python dependencies
+│   ├── index.html                 # Frontend layout and DOM structure
+│   ├── script.js                  # Interactions, API requests, dynamic image loading
+│   └── style.css                  # Responsive styling, upload area, result grid
+├── notebooks/                     # Notebooks for dataset preparation and ONNX export
+├── Dockerfile                     # Container configuration for production deployment
+├── .gitignore                     # Git ignore rules
+└── requirements.txt               # Pinned Python dependencies
 ```
 
-## What each file does
+---
 
-| File | Responsibility |
-|---|---|
-| `backend/config.py` | Defines project paths, FAISS index path, Drive mapping path, cache directory, device setting, and embedding dimension. |
-| `backend/model.py` | Loads pretrained ResNet-50, prepares images, and generates image embeddings for queries. |
-| `backend/search.py` | Loads the precomputed FAISS index and `fashion_mapping_drive.npz`; returns the nearest image IDs and similarity scores. |
-| `backend/image_service.py` | Resolves an image ID to its Drive file ID, returns cached images when present, and fetches/cache-misses from Google Drive. |
-| `backend/main.py` | Creates the FastAPI application, initializes the encoder and search engine, configures CORS, and defines the HTTP endpoints. |
-| `frontend/index.html` | Defines the upload area, image preview, search controls, status messages, and results container. |
-| `frontend/style.css` | Styles the interface and adapts it for desktop, tablet, and mobile. |
-| `frontend/script.js` | Handles file selection and drag-and-drop, preview, `/search` requests, and loading result images from `/images/{image_id}`. |
-| `requirements.txt` | Lists the Python packages required to run the backend. |
-| `artifacts/fashion_resnet50.faiss` | Stores the precomputed FAISS index. Keep it aligned with the mapping used by the backend. |
-| `artifacts/fashion_mapping_drive.npz` | Stores `image_ids`, `drive_file_ids`, and `image_paths` in the same order as the indexed vectors. |
-| `cache/images/` | Stores images retrieved on demand. It can be regenerated as images are requested again. |
-| `notebooks/` | Holds optional notebooks used for dataset preparation and experiments. |
+## Component Details
 
-## API endpoints
+| File / Folder | Responsibility |
+| :--- | :--- |
+| `backend/config.py` | Defines paths for FAISS index, ONNX weights, Drive mapping, cache directory, and settings. |
+| `backend/model.py` | Loads the ONNX ResNet-50 session and generates 2048-d normalized embeddings. |
+| `backend/search.py` | Loads FAISS index and `fashion_mapping_drive.npz` to execute vector searches. |
+| `backend/image_service.py` | Resolves image IDs, handles local cache hits, and fetches cache misses from Drive. |
+| `backend/main.py` | Initializes FastAPI, sets up CORS origins, and registers health/search endpoints. |
+| `frontend/index.html` | Markup for image upload area, settings, and search result card layouts. |
+| `frontend/style.css` | Styles layout, cards, and responsive mobile/desktop breakpoints. |
+| `frontend/script.js` | Configures API URL, drag-and-drop file upload, and fetches result images. |
+| `Dockerfile` | Multi-stage slim Docker build setup for containerized deployment (Koyeb / Render / Fly.io). |
+| `artifacts/*` | Model artifacts and FAISS index tracked via Git LFS. |
+
+---
+
+## API Endpoints
 
 | Method | Endpoint | Purpose |
-|---|---|---|
-| `GET` | `/` | Confirms that the API is running. |
-| `GET` | `/health` | Returns API status and the number of indexed images. |
-| `POST` | `/search?top_k=10` | Accepts an uploaded image and returns the top-K similar images. |
-| `GET` | `/images/{image_id}` | Serves an image from cache or fetches it from Google Drive on demand. |
-| `GET` | `/docs` | Opens FastAPI's interactive API documentation. |
+| :--- | :--- | :--- |
+| `GET` | `/` | Root health confirmation. |
+| `GET` | `/health` | Returns backend operational status and FAISS index count. |
+| `POST` | `/search?top_k=10` | Accepts image file and returns top-K nearest matching items. |
+| `GET` | `/images/{image_id}` | Serves requested image from cache or downloads from Drive. |
+| `GET` | `/docs` | Interactive Swagger API documentation. |
 
-### Example search response
-
+### Example Search Response
 ```json
 {
   "query_filename": "query.jpg",
@@ -122,113 +120,67 @@ fashion-similarity/
 }
 ```
 
-The values above illustrate the response format; the image ID, file ID, and similarity depend on the actual query.
+---
 
-## Requirements
+## Requirements & Git LFS Setup
 
-- Python compatible with the packages pinned in `requirements.txt`
-- Access to the precomputed files in `artifacts/`
-- Internet access for images that have not yet been cached
-- Google Drive images accessible to the backend using the configured image-fetching method
+- **Python 3.10+**
+- **Git LFS** (Large File Storage) installed locally to handle files larger than 10MB in `artifacts/`.
 
-## Run locally
-
-Run commands from the project root.
-
-### 1. Activate the virtual environment
-
-Windows PowerShell:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
+Before cloning or committing, ensure Git LFS is installed:
+```bash
+git lfs install
 ```
 
-### 2. Install dependencies
+---
 
-```powershell
-python -m pip install -r requirements.txt
-```
+## Run Locally
 
-If `requests` is not included in `requirements.txt`, add it there before installing.
+1. **Activate Virtual Environment:**
+   ```powershell
+   # Windows PowerShell
+   .\.venv\Scripts\Activate.ps1
+   ```
 
-### 3. Start the backend
+2. **Install Dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-```powershell
-python -m uvicorn backend.main:app --reload
-```
+3. **Start the FastAPI Backend:**
+   ```bash
+   uvicorn backend.main:app --reload --port 8000
+   ```
+   - API: `http://127.0.0.1:8000`
+   - Interactive Docs: `http://127.0.0.1:8000/docs`
+   - Health Check: `http://127.0.0.1:8000/health`
 
-The API should be available at:
+4. **Serve Frontend:**
+   Open `frontend/index.html` via VS Code Live Server or local HTTP server.  
+   Set the backend URL in `frontend/script.js`:
+   ```javascript
+   const API_BASE_URL = "http://127.0.0.1:8000";
+   ```
 
-- API: http://127.0.0.1:8000
-- Interactive docs: http://127.0.0.1:8000/docs
-- Health check: http://127.0.0.1:8000/health
+---
 
-### 4. Open the frontend
+## Deployment Notes
 
-Open `frontend/index.html` using a local web server, for example the IDE's built-in preview server or VS Code Live Server. The current frontend JavaScript uses:
+### Docker / Cloud Hosting (Koyeb, Render, Fly.io)
+1. Build and run using the provided `Dockerfile`:
+   ```bash
+   docker build -t fashion-finder .
+   docker run -p 8000:8000 fashion-finder
+   ```
+2. Set `API_BASE_URL` in `frontend/script.js` to point to your live cloud service domain (e.g., `https://your-app.koyeb.app`).
+3. Update `allow_origins` in `backend/main.py` to match your deployed frontend domain for CORS compliance.
 
-```javascript
-const API_URL = "http://127.0.0.1:8000";
-```
+---
 
-If the frontend is served from a different origin, add that origin to the CORS configuration in `backend/main.py`.
-
-## Artifacts and image caching
-
-- **Do not rebuild the FAISS index** unless you intentionally regenerate the dataset embeddings and mapping together.
-- `fashion_mapping_drive.npz` must match the vector order in `fashion_resnet50.faiss`.
-- Keep `image_ids`, `drive_file_ids`, and `image_paths` aligned by position.
-- `cache/images/` contains only images that have been requested and successfully fetched.
-- Cached images can be served without internet access, but images never cached still require network access.
-- Cache contents are runtime data; they generally do not need to be committed to Git.
-- Google Drive thumbnail/download behavior may depend on file sharing settings and Drive limits.
-
-## Deployment notes
-
-1. Deploy the FastAPI backend to a host that supports the model and FAISS dependencies.
-2. Make the artifact files available to the backend or download them during deployment from a trusted artifact store.
-3. Configure the frontend's `API_URL` to point to the deployed backend.
-4. Configure CORS to allow the deployed frontend origin.
-5. Ensure the backend has write permission for its cache directory.
-6. Confirm the hosting platform has enough disk space and memory for the FAISS index and model.
-7. Test image fetching, cache hits, and cache misses after deployment.
-
-A local disk cache is usually ephemeral on some hosting platforms and may be cleared when an instance restarts. For persistent production caching, use a persistent volume or object storage supported by the deployment platform.
-
-## Troubleshooting
-
-### API starts, but image search fails
-
-- Check `/health` and `/docs`.
-- Confirm both artifact files exist under `artifacts/`.
-- Ensure the mapping count matches the FAISS index size.
-- Check the backend terminal for the complete traceback.
-
-### Result cards appear, but images do not load
-
-- Open `/images/<image_id>` directly in the browser.
-- Check that the image ID exists in the mapping.
-- Check internet access and Google Drive file access.
-- Inspect the backend terminal for HTTP errors.
-
-### CORS error in the browser
-
-Add the exact frontend origin to `allow_origins` in `backend/main.py`, then restart the backend.
-
-### Offline mode
-
-Only images already saved in `cache/images/` can be displayed offline. The initial retrieval of an uncached image requires internet access.
-
-## Technology stack
-
-- **Frontend:** HTML, CSS, JavaScript
-- **API:** FastAPI, Uvicorn
-- **Image processing:** Pillow
-- **Embeddings:** PyTorch and torchvision with pretrained ResNet-50
-- **Vector search:** FAISS
-- **Image source:** Google Drive
-- **Caching:** Local filesystem
-
-## Project status
-
-The project currently supports local image upload, embedding-based similarity search, and on-demand result-image serving with local caching. Deployment configuration and persistent cache behavior should be verified for the target hosting platform before production use.
+## Technology Stack
+- **Frontend:** HTML5, CSS3, JavaScript (ES6+)
+- **API & Server:** FastAPI, Uvicorn
+- **Inference Engine:** ONNX Runtime (ResNet-50)
+- **Vector Index:** FAISS (CPU)
+- **Image Source:** Google Drive
+- **Storage & Tracking:** Local disk cache, Git LFS
