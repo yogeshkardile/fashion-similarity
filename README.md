@@ -157,7 +157,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[Frontend Requests Result Image] --> B[GET /images/{image_id}]
+    A[Frontend Requests Result Image] --> B["GET /images/image_id"]
     B --> C{Image Exists in Cache?}
     C -->|Yes| D[Serve Cached Image]
     C -->|No| E[Resolve Google Drive File ID]
