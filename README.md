@@ -272,7 +272,7 @@ git lfs install
 When cloning the repository:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/fashion-similarity.git
+git clone https://github.com/yogeshkardile/fashion-similarity.git
 cd fashion-similarity
 ```
 
